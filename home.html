@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Loan Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="home.js" defer></script>
+</head>
+<body class="bg-gray-50 min-h-screen p-6">
+<div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Create profile -->
+    <div class="bg-white p-6 rounded-2xl shadow">
+        <h2 class="text-xl font-bold mb-4">Create Profile</h2>
+        <div class="space-y-3">
+            <input type="text" id="name" placeholder="Name" class="border p-2 rounded w-full"/>
+            <input type="text" id="country" placeholder="Country" class="border p-2 rounded w-full"/>
+            <input type="number" id="foundingYear" placeholder="Founding Year" class="border p-2 rounded w-full"/>
+            <input type="number" id="portfolio" placeholder="Total Portfolio" class="border p-2 rounded w-full"/>
+            <input type="number" id="creditScore" placeholder="Credit Risk Score" class="border p-2 rounded w-full"/>
+            <select id="productType" class="border p-2 rounded w-full">
+                <option value="">Select Product Type</option>
+                <option value="mortgage">Mortgage</option>
+                <option value="private">Private</option>
+                <option value="business">Business</option>
+            </select>
+            <input type="url" id="website" placeholder="Website URL" class="border p-2 rounded w-full"/>
+            <input type="text" id="contacts" placeholder="Contacts" class="border p-2 rounded w-full"/>
+            <button id="createProfileBtn" class="bg-indigo-600 text-white px-4 py-2 rounded">Create Profile</button>
+        </div>
+    </div>
+
+    <!-- Import loan data -->
+    <div class="bg-white p-6 rounded-2xl shadow">
+        <h2 class="text-xl font-bold mb-4">Import Loan Data</h2>
+        <div class="flex gap-3">
+            <input type="file" id="csvFile" accept=".csv" class="border p-2 rounded w-full"/>
+            <button id="uploadCsvBtn" class="bg-indigo-600 text-white px-4 py-2 rounded">Upload CSV</button>
+        </div>
+    </div>
+
+    <!-- Loan Table -->
+    <div class="bg-white p-6 rounded-2xl shadow">
+        <h2 class="text-xl font-bold mb-4">Loans</h2>
+        <table class="min-w-full border border-gray-300">
+            <thead>
+            <tr class="bg-gray-100">
+                <th class="border px-3 py-2">Loan ID</th>
+                <th class="border px-3 py-2">Status</th>
+                <th class="border px-3 py-2">Amount</th>
+                <th class="border px-3 py-2">Action</th>
+            </tr>
+            </thead>
+            <tbody id="loanTableBody"></tbody>
+        </table>
+    </div>
+    <div class="bg-white p-6 rounded-2xl shadow">
+        <h2 class="text-xl font-bold mb-4">Dashboard</h2>
+        <canvas id="loanChart" height="150"></canvas>
+    </div>
+
+
+</div>
+</body>
+</html>

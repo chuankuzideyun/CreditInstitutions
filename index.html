@@ -5,6 +5,7 @@
     <title>Loan Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
     <script src="home.js" defer></script>
 </head>
 <body class="bg-gray-50 min-h-screen p-6">
@@ -28,6 +29,13 @@
             <input type="url" id="website" placeholder="Website URL" class="border p-2 rounded w-full"/>
             <input type="text" id="contacts" placeholder="Contacts" class="border p-2 rounded w-full"/>
             <button id="createProfileBtn" class="bg-indigo-600 text-white px-4 py-2 rounded">Create Profile</button>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow">
+        <h2 class="text-xl font-bold mb-4">Created Profile</h2>
+        <div id="profileInfo" class="text-gray-700">
+            <p>No profile created yet.</p>
         </div>
     </div>
 

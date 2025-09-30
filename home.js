@@ -1,6 +1,44 @@
 let loans = [];
 let loanChart;
 
+// Service
+const service = {
+    createProfile: async (profile) => {
+        console.log("Mock create-profile:", profile);
+        return { ok: true, message: "Profile created successfully!" };
+    },
+
+    uploadCsv: async (file) => {
+        console.log("Uploaded CSV:", file.name);
+
+        return new Promise((resolve, reject) => {
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                complete: (results) => {
+                    const loans = results.data.map((row, index) => ({
+                        loanId: row.loanId,
+                        status: row.status,
+                        amount: parseFloat(row.amount) || 0,
+                        tokenized: row.tokenized === "true" ? true : false,
+                        investedAmount: parseFloat(row.investedAmount) || 0,
+                    }));
+
+                    resolve({ ok: true, loans });
+                },
+                error: (err) => {
+                    reject({ ok: false, error: err });
+                }
+            });
+        });
+    },
+
+    tokenizeLoan: async (loanId) => {
+        console.log("Mock tokenize-loans:", loanId);
+        return { ok: true, message: `Loan ${loanId} tokenized successfully!` };
+    }
+};
+
 // Create profile
 document.getElementById("createProfileBtn").addEventListener("click", async () => {
     const profile = {
@@ -15,34 +53,48 @@ document.getElementById("createProfileBtn").addEventListener("click", async () =
     };
 
     try {
-        const res = await fetch("/api/create-profile", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(profile),
-        });
-        if (res.ok) alert("Profile Created!");
-        else alert("Failed to create profile");
+        const res = await service.createProfile(profile);
+        if (res.ok) alert(res.message);
+        else alert("Failed to create profile.");
+        document.getElementById("name").value = "";
+        document.getElementById("country").value = "";
+        document.getElementById("foundingYear").value = "";
+        document.getElementById("portfolio").value = "";
+        document.getElementById("creditScore").value = "";
+        document.getElementById("productType").value = "";
+        document.getElementById("website").value = "";
+        document.getElementById("contacts").value = "";
+        renderProfile(profile)
     } catch (err) {
         alert(err);
     }
 });
+
+function renderProfile(profile) {
+    const profileDiv = document.getElementById("profileInfo");
+    profileDiv.innerHTML = `
+        <h3 class="text-lg font-semibold mb-2">Profile Details</h3>
+        <p><strong>Name:</strong> ${profile.name}</p>
+        <p><strong>Country:</strong> ${profile.country}</p>
+        <p><strong>Founding Year:</strong> ${profile.foundingYear}</p>
+        <p><strong>Total Portfolio:</strong> ${profile.portfolio}</p>
+        <p><strong>Credit Risk Score:</strong> ${profile.creditScore}</p>
+        <p><strong>Product Type:</strong> ${profile.productType}</p>
+        <p><strong>Website:</strong> <a href="${profile.website}" target="_blank" class="text-blue-600 underline">${profile.website}</a></p>
+        <p><strong>Contacts:</strong> ${profile.contacts}</p>
+    `;
+}
 
 // Import loan data
 document.getElementById("uploadCsvBtn").addEventListener("click", async () => {
     const fileInput = document.getElementById("csvFile");
     if (!fileInput.files.length) return alert("Please select a file");
 
-    const formData = new FormData();
-    formData.append("file", fileInput.files[0]);
-
     try {
-        const res = await fetch("/api/upload-csv", {
-            method: "POST",
-            body: formData,
-        });
+        const res = await service.uploadCsv(fileInput.files[0]);
         if (!res.ok) return alert("Failed to upload CSV");
 
-        loans = await res.json();
+        loans = res.loans;
 
         updateLoanStatus();
         renderLoanTable();
@@ -57,7 +109,7 @@ document.getElementById("uploadCsvBtn").addEventListener("click", async () => {
 function updateLoanStatus() {
     const today = new Date();
     loans.forEach(loan => {
-        const expiry = new Date(loan.expiryDate); // If there is an expiryDate for each loan?
+        const expiry = new Date(loan.expiryDate); // If there is an expiryDate for each loan
         if (expiry < today) loan.status = "EXPIRED";
     });
 }
@@ -68,15 +120,21 @@ function renderLoanTable() {
     tbody.innerHTML = "";
     loans.forEach(loan => {
         const tr = document.createElement("tr");
+        let actionButton = "";
+        if (loan.tokenized) {
+            actionButton = `<button class="bg-gray-400 text-white px-2 py-1 rounded cursor-not-allowed" disabled>
+                                Tokenized
+                            </button>`;
+        } else {
+            actionButton = `<button class="bg-green-600 text-white px-2 py-1 rounded" onclick="tokenizeLoan('${loan.loanId}')">
+                                Tokenize
+                            </button>`;
+        }
         tr.innerHTML = `
           <td class="border px-3 py-2">${loan.loanId}</td>
           <td class="border px-3 py-2">${loan.status}</td>
           <td class="border px-3 py-2">${loan.amount.toFixed(2)}</td>
-          <td class="border px-3 py-2">
-            <button class="bg-green-600 text-white px-2 py-1 rounded" onclick="tokenizeLoan('${loan.loanId}')">
-              Tokenize
-            </button>
-          </td>
+          <td class="border px-3 py-2">${actionButton}</td>
         `;
         tbody.appendChild(tr);
     });
@@ -86,9 +144,13 @@ function renderLoanTable() {
 // Tokenize loans
 async function tokenizeLoan(loanId) {
     try {
-        const res = await fetch(`/api/tokenize-loans/${loanId}`, { method: "POST" });
+        const res = await service.tokenizeLoan(loanId);
         if (res.ok) {
-            alert(`Loan ${loanId} tokenized!`);
+            const loan = loans.find(l => l.loanId === loanId);
+            if (loan) loan.tokenized = true;
+            updateDashboard();
+            renderLoanTable();
+            alert(res.message);
         } else {
             alert(`Failed to tokenize loan ${loanId}`);
         }
